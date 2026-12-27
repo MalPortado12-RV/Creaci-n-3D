@@ -241,7 +241,7 @@ export async function crearPelicula({ render, guion }) {
           break;
         case 'ojo':
           cam([.35, 5.5, -.9], [.10, 5.62, -2.0], [0, 5.72, -4.3], [0, 5.72, -4.3], 40, suave(u));
-          PR.cabeza = [.02, Math.sin(s * 3.2) * .30, 0]; ojo = 1.2 + .5 * Math.sin(t * 20) * boca + boca * .6;
+          PR.cabeza = [.02, Math.sin(s * 3.2) * .30, 0]; ojo = 1.2 + boca * .5;
           break;
         case 'escanea': case 'cara': {
           const c = n === 'cara', k = paso(u, .35, .6);
@@ -255,7 +255,7 @@ export async function crearPelicula({ render, guion }) {
         }
         case 'cero':
           cam([-.55, 4.9, -.6], [-.45, 5.0, -.9], [0, 5.55, -4.4], [0, 5.55, -4.4], 44, u);
-          PR.cabeza = [.12, 0, .30 * paso(s, .05, .22)]; PR.BrazoD = [-.1, 0, .1]; ojo = Math.sin(t * 38) > -.2 ? 1.25 : .25;
+          PR.cabeza = [.12, 0, .30 * paso(s, .05, .22)]; PR.BrazoD = [-.1, 0, .1]; ojo = 1.25 - .55 * paso(s, .05, .5);      // sin destellos rápidos: máximo 2 por segundo en toda la película
           break;
         case 'camina': {
           const q = u * 1.9, z = mez(-.9, -2.75, u);
@@ -263,14 +263,14 @@ export async function crearPelicula({ render, guion }) {
           PC.PataD = [Math.sin(q * PI * 2) * .75, 0, 0]; PC.PataI = [-Math.sin(q * PI * 2) * .75, 0, 0]; PC.BrazoD = [-Math.sin(q * PI * 2) * .7, 0, .12]; PC.BrazoI = [Math.sin(q * PI * 2) * .7, 0, -.12];
           PC.cabeza = [-.25, 0, 0];
           cam([.75, .55, 1.15], [.45, .50, -.55], [-.05, 1.9, -4], [-.15, 2.1, -5], 60, suave(u));
-          PR.cabeza = [.40, 0, .24]; ojo = Math.sin(t * 30) > -.5 ? 1 : .4;
+          PR.cabeza = [.40, 0, .24]; ojo = .85 + .12 * Math.sin(t * 5);
           break;
         }
         case 'boton': {
           const pres = paso(t, tt.clic - .28, tt.clic), curioso = 1 - paso(t, tt.clic - .5, tt.clic - .3);
           chispa.grupo.position.copy(PIE); chispa.grupo.rotation.y = PI + .22;
           cam([-2.45, 1.45, -3.62], [-2.12, 1.35, -3.80], [-.55, 1.16, -4.18], [-.60, 1.10, -4.22], 48, suave(u));
-          PC.cabeza = [.10, .62, .18 * curioso]; PC.mirada = [mez(-.42, .15, pres), -.12]; PC.BrazoD = [mez(-.35, -.92, pres), 0, -.06]; PC.risa = .40 * pres;
+          PC.cabeza = [.10, .62, .18 * curioso]; PC.mirada = [.08, mez(-.05, -.22, pres)]; PC.BrazoD = [mez(-.35, -.92, pres), 0, -.06]; PC.risa = .40 * pres;
           robot.N('Boton').position.z = .37;
           break;
         }
@@ -279,7 +279,7 @@ export async function crearPelicula({ render, guion }) {
           chispa.grupo.position.copy(PIE).add(V(.75 * paso(s, .15, .55), -.48 * paso(s, .15, .55), 1.9 * paso(s, .15, .55))); chispa.grupo.rotation.y = PI - 3.4 * paso(t, tt.tumba + .05, tt.tumba + .35);
           cam([.9, .62, .3], [.8, .60, .6], [-.1, 3.1, -5], [-.25, mez(3.1, 1.35, paso(t, tt.tumba - .3, tt.tumba + .25)), -4], 60, u);
           PR.cabeza = [.15 + .55 * paso(d, .2, .9), 0, Math.sin(t * 34) * .05 * (1 - paso(d, .5, .9))]; PR.BrazoD = [.2 * paso(d, .2, .9), 0, 0]; PR.BrazoI = PR.BrazoD;
-          ojo = d < .85 ? (Math.sin(t * 47) > d * 2 - .9 ? 1.2 * (1 - d) : .05) : 0;
+          ojo = 1.1 * (1 - paso(d, .15, .85));
           robot.grupo.rotation.x = -PI / 2 * inc * inc * .97; robot.grupo.position.y = .75 * inc * inc;
           PC.risa = t > tt.tumba + .2 ? .7 : 0; PC.cabeza = t > tt.tumba + .2 ? [0, .1, .12] : [-.3, 0, 0];
           break;
@@ -340,7 +340,7 @@ export async function crearPelicula({ render, guion }) {
         if (traga && n !== 'robo') { const c = V(0, 3.78, -4.0); poner(hPecho, c, 3.4 + Math.sin(t * 17) * .3, .85 * traga); }
         if (n === 'boton') { robot.N('BotonRojo').getWorldPosition(p0); poner(hBoton, p0.add(V(-.1, 0, .12)), .85, .30 + .22 * Math.sin(t * 9)); }
       } else luzOjo.intensity = 0;
-      if (n === 'escanea') { luzOjo.position.set(0, 2.2, 2.2); luzOjo.intensity = 26 * (.6 + .4 * Math.sin(t * 22)); }
+      if (n === 'escanea') { luzOjo.position.set(0, 2.2, 2.2); luzOjo.intensity = 26 * (.85 + .15 * Math.sin(t * 6)); }
       if (luna.grupo.visible && magia > .3) { luna.N('Cuerno').getWorldPosition(p0); poner(hCuerno, V(0, .52, .30).applyMatrix4(luna.N('Cabeza').matrixWorld), .5 + magia * .16, (noche ? .16 : .07) * magia); }
       if (magia > 1.6 || (n === 'robo')) {
         const base = V(0, .50, .28).applyMatrix4(luna.N('Cabeza').matrixWorld).clone();

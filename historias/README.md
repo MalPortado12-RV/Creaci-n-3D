@@ -38,6 +38,12 @@ video/video.sh video/acertijo-promesa.json CARPETA_DEL_MODELO CARPETA_SALIDA pyt
 
 Necesita `ffmpeg`, Playwright con Chromium y, en Python, `sherpa-onnx`, `soundfile`, `scipy` y `numpy`. La voz es sintética: el modelo [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (licencia OpenRAIL-M) en formato sherpa-onnx, voz 6 con el tono un poco más grave. El modelo no se guarda aquí. La música y el ambiente los genera `sonido.py`, sin grabaciones de terceros.
 
+### Películas
+
+Un guion con `"pelicula"` usa su propio mundo: `src/peliculas/<nombre>.js` dirige las tomas a partir de los tiempos de cada frase, `src/escenarios/selva.js` es el escenario y `src/personajes/fabula/` tiene al reparto (Chispa el dragón, Luna la unicornio, el mono, el alien y el robot). `voces` da a cada personaje su voz; `efectos` coloca los sonidos respecto a una frase. La primera es `video/dragon-sin-fuego.json`.
+
+Para volver a esculpir a alguien del reparto: `python blender/fabula.py chispa` (o `luna`, `mono`, `alien`, `robot`). Deja el `.glb` que usa la película y un `.blend` en `blender/fabula/`.
+
 ## Escultura
 
 `blender/aurelio.blend` se abre en Blender 4.5 o posterior. Se regenera, junto con el `.glb`, con el paquete `bpy` 4.5 y `scikit-image` (Python 3.11):

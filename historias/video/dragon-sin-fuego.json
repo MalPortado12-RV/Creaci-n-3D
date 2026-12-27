@@ -1,0 +1,51 @@
+{
+  "titulo": "El dragón sin fuego",
+  "pelicula": "dragon-sin-fuego",
+  "musica": "aventura",
+  "voces": {
+    "aurelio": { "voz": 6, "tono": 1.07, "vel": 1.12 },
+    "chispa": { "voz": 3, "tono": 0.80, "vel": 0.92 },
+    "mono": { "voz": 7, "tono": 0.74, "vel": 0.95 },
+    "luna": { "voz": 1, "tono": 0.95, "vel": 1.08 },
+    "alien": { "voz": 8, "tono": 0.72, "vel": 0.90, "efecto": "alien" },
+    "robot": { "voz": 9, "tono": 1.16, "vel": 1.10, "efecto": "robot" }
+  },
+  "lineas": [
+    { "id": "gancho", "quien": "aurelio", "texto": "El más débil de mi reino venció a un gigante. Con un dedo.", "gesto": "severo", "antes": 0.12, "clave": ["gigante", "dedo"] },
+    { "id": "chispa", "quien": "aurelio", "texto": "Se llamaba Chispa. Un dragón sin fuego.", "antes": 0.35, "clave": ["Chispa", "sin", "fuego"] },
+    { "id": "burla", "quien": "mono", "texto": "¡Ni para asar un plátano!", "antes": 1.25, "clave": ["plátano"] },
+    { "id": "magia", "quien": "luna", "texto": "Pobrecito. Yo sí tengo magia.", "antes": 0.30, "clave": ["magia"] },
+    { "id": "cielo", "quien": "aurelio", "texto": "Pero esa noche, se abrió el cielo.", "antes": 0.45, "clave": ["cielo"] },
+    { "id": "alien", "quien": "alien", "texto": "¡Todos sus poderes ahora son míos!", "antes": 0.55, "clave": ["poderes", "míos"] },
+    { "id": "traga", "quien": "aurelio", "texto": "Su robot se tragaba cualquier poder.", "antes": 0.70, "clave": ["tragaba", "poder"] },
+    { "id": "robo", "quien": "luna", "texto": "¡No! ¡Mi magia!", "antes": 0.15, "clave": ["magia"] },
+    { "id": "busca", "quien": "robot", "texto": "Buscando poder.", "antes": 0.75, "clave": ["poder"] },
+    { "id": "cero", "quien": "robot", "texto": "Poder: cero.", "antes": 0.55, "clave": ["cero"] },
+    { "id": "camina", "quien": "aurelio", "texto": "No había nada que robarle. Así que Chispa caminó hasta él.", "antes": 0.45, "clave": ["nada", "Chispa"] },
+    { "id": "boton", "quien": "chispa", "texto": "¿Y este botón?", "antes": 0.45, "clave": ["botón"] },
+    { "id": "mama", "quien": "alien", "texto": "¡Mamá, ven por mí!", "antes": 2.60, "clave": ["Mamá"] },
+    { "id": "moraleja", "quien": "aurelio", "texto": "A veces, lo que te falta es justo lo que te salva.", "gesto": "sereno", "antes": 1.00, "clave": ["falta", "salva"] },
+    { "id": "gira", "quien": "aurelio", "texto": "Pero el robot no estaba solo.", "gesto": "severo", "antes": 0.70, "clave": ["no", "solo"] }
+  ],
+  "efectos": [
+    { "tipo": "golpe", "en": "gancho", "mas": 0.0 },
+    { "tipo": "barrido", "en": "chispa", "mas": -0.25 },
+    { "tipo": "soplido", "fin": "chispa", "mas": 0.35 },
+    { "tipo": "barrido", "en": "burla", "mas": -0.2 },
+    { "tipo": "brillo", "en": "magia", "mas": 0.9 },
+    { "tipo": "subida", "en": "cielo", "mas": -0.1 },
+    { "tipo": "nave", "fin": "cielo", "mas": -0.5 },
+    { "tipo": "golpe", "fin": "alien", "mas": 0.35 },
+    { "tipo": "absorber", "en": "robo", "mas": -0.5 },
+    { "tipo": "escaner", "en": "busca", "mas": -0.45 },
+    { "tipo": "error", "fin": "cero", "mas": 0.05 },
+    { "tipo": "clic", "fin": "boton", "mas": 0.50 },
+    { "tipo": "apagon", "fin": "boton", "mas": 0.62 },
+    { "tipo": "golpe", "fin": "boton", "mas": 1.95 },
+    { "tipo": "huida", "fin": "mama", "mas": 0.05 },
+    { "tipo": "cuerno", "fin": "gira", "mas": 0.10 },
+    { "tipo": "golpe", "fin": "gira", "mas": 1.05 }
+  ],
+  "cierre": { "texto": "¿Parte 2?", "dura": 1.15 },
+  "final": 2.6
+}

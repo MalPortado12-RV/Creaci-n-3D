@@ -157,6 +157,7 @@ col = mezcla(col, ORO, .5 + .5 * ruido(v, 5))
 col = mezcla(col, CREMA, .75 * escalon(.22, .02, np.abs(v[:, 0])) * escalon(.0, .3, v[:, 2]))
 col = mezcla(col, CREMA, .55 * escalon(.22, .05, v[:, 1]) * escalon(-.1, .2, v[:, 2]))
 col = mezcla(col, COBRE, .5 * escalon(-.3, -.8, v[:, 2]))
+col = mezcla(col, CAOBA * .8, escalon(1.18, 1.38, v[:, 1]))      # bajo la melena, tono de melena
 o_cuerpo = malla('CuerpoPiel', v, c, m_pelo, cuerpo, col)
 
 v, c = piel(f_cabeza, (-.32, -.30, -.32), (.32, .34, .50), .0095 * fino)
@@ -315,7 +316,8 @@ for k in range(filas):
     for i in range(n):
         th = 2 * np.pi * (i + .5 * (k % 2)) / n + azar(-.06, .06)
         frente = np.cos(th)                       # 1 delante, -1 detrás
-        y = 2.0 - f * (.92 if frente > 0 else .50) * (.62 + .38 * abs(frente)) + azar(-.03, .03)
+        # delante nacen más abajo: si no, atraviesan la mejilla al inclinar la cabeza
+        y = 2.0 - .24 * escalon(-.15, .35, frente) - f * (.70 if frente > 0 else .50) * (.62 + .38 * abs(frente)) + azar(-.03, .03)
         if frente < .42 and y < 1.80:            # ahí manda el manto
             continue
         u = V(np.sin(th), 0, np.cos(th))
@@ -323,7 +325,7 @@ for k in range(filas):
         p = proyectar(f_cuerpo, (eje + u * .9)[None], -u[None])[0]
         n0 = gradiente(f_cuerpo, p[None])[0]
         t = tono(.30 + .55 * (1 - f) + (.15 if frente < 0 else 0))
-        pec.poner(p - n0 * .02, n0 * .75 + V(0, -.85, 0), n0, azar(.30, .46) * (1.1 if frente > .3 else .95),
+        pec.poner(p - n0 * .02, n0 * (.75 if y < 1.62 or frente < 0 else .35) + V(0, -.85, 0), n0, azar(.30, .46) * (1.1 if frente > .3 else .95),
                   azar(.030, .050), .75, azar(-.7, .7),
                   raiz_color=t * .6, punta_color=t * 1.2 + CREMA * .04)
 o_pecho = pec.objeto('MelenaPecho', m_melena, cuerpo)

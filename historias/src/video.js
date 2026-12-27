@@ -14,6 +14,8 @@ const rey = await crearAurelio();
 m.escena.add(rey.grupo);
 await document.fonts.load('700 37px Alegreya');
 m.medir();
+m.render.setPixelRatio(3);              // se reduce a 2×: bordes de pelo más limpios
+m.render.setSize(innerWidth, innerHeight, false);
 m.camara.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .13, innerWidth, innerHeight);
 
 const camara = t => {

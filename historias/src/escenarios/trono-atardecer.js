@@ -192,7 +192,7 @@ gl_FragColor=vec4(mix(vec3(1.,.22,.03),vec3(1.,.78,.30),b*b)*b*1.7,b);}`,
   clave.shadow.mapSize.set(2048, 2048);
   Object.assign(clave.shadow.camera, { left: -4.6, right: 4.6, top: 4.4, bottom: -3.4, near: 1, far: 16 });
   clave.shadow.bias = -.0004;
-  clave.shadow.normalBias = .02;
+  clave.shadow.normalBias = .045;
   clave.shadow.radius = 5;
   grupo.add(contra, clave, clave.target, new THREE.HemisphereLight('#e8b3a2', '#5a3630', 1.0));
 

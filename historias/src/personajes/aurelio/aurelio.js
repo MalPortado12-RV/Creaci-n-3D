@@ -9,7 +9,7 @@ const GESTOS = {
   sereno: { cabeza: [.02, 0, 0], parpado: .15, orejas: 0, mirada: [0, 0] },
   lejos: { cabeza: [-.13, .34, .02], parpado: .13, orejas: .3, mirada: [.22, .06] },
   abajo: { cabeza: [.21, -.12, -.03], parpado: .22, orejas: -.35, mirada: [0, -.16] },
-  curioso: { cabeza: [.03, -.06, .20], parpado: .08, orejas: .55, mirada: [0, .03] },
+  curioso: { cabeza: [.03, -.06, .20], parpado: .13, orejas: .55, mirada: [0, .03] },
   severo: { cabeza: [.12, .06, 0], parpado: .17, orejas: -.25, mirada: [0, .08] },
   picaro: { cabeza: [.07, .17, -.15], parpado: .16, orejas: .4, mirada: [-.24, .03] },
   asiente: { cabeza: [.03, 0, .02], parpado: .14, orejas: .15, mirada: [0, 0], asentir: 1 },
@@ -107,6 +107,7 @@ float altura(){`);
     grupo,
     get foco() { return cabeza.getWorldPosition(foco); },
     gesto(n) { meta = GESTOS[n] ?? GESTOS.sereno; desde = t; },
+    /** true/false mueve la boca sola; un número de 0 a 1 la abre según el audio. */
     hablar(v) { hablando = v; },
     /** Con movimiento reducido conserva gestos y boca, sin viento ni vaivenes. */
     calma(v) { quieto = v; },
@@ -123,8 +124,8 @@ float altura(){`);
       a.mx += (meta.mirada[0] - a.mx) * k * 2;
       a.my += (meta.mirada[1] - a.my) * k * 2;
       a.parpado += (meta.parpado - a.parpado) * k * 1.8;
-      const habla = hablando ? Math.max(0, Math.sin(t * 13.1) * .55 + Math.sin(t * 7.3 + 1) * .45 + .18) : 0;
-      boca += (habla - boca) * (1 - Math.exp(-dt * 18));
+      const habla = typeof hablando === 'number' ? hablando : hablando ? Math.max(0, Math.sin(t * 13.1) * .55 + Math.sin(t * 7.3 + 1) * .45 + .18) : 0;
+      boca += (habla - boca) * (1 - Math.exp(-dt * 24));
       cabeza.rotation.set(a.p - boca * .012, a.y, a.r);
       mandibula.rotation.x = boca * .23;
 

@@ -28,6 +28,16 @@ pnpm test
 
 `src/comun/narrador.js` lleva el ritmo del relato sin depender de la pantalla, para poder usarlo también en los videos.
 
+## Videos
+
+`video/` graba historias en vertical (1080×1920, 30 cuadros por segundo) con el mismo rey y el mismo trono. El guion es un JSON con frases, gestos y pausas; la boca y los subtítulos siguen el audio.
+
+```sh
+video/video.sh video/acertijo-promesa.json CARPETA_DEL_MODELO CARPETA_SALIDA python
+```
+
+Necesita `ffmpeg`, Playwright con Chromium y, en Python, `sherpa-onnx`, `soundfile`, `scipy` y `numpy`. La voz es sintética: el modelo [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (licencia OpenRAIL-M) en formato sherpa-onnx, voz 6 con el tono un poco más grave. El modelo no se guarda aquí. La música y el ambiente los genera `sonido.py`, sin grabaciones de terceros.
+
 ## Escultura
 
 `blender/aurelio.blend` se abre en Blender 4.5 o posterior. Se regenera, junto con el `.glb`, con el paquete `bpy` 4.5 y `scikit-image` (Python 3.11):

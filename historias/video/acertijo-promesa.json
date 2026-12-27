@@ -1,0 +1,13 @@
+{
+  "titulo": "Lo que un rey no pudo sostener",
+  "lineas": [
+    { "texto": "Acércate.", "gesto": "sereno", "antes": 0.7 },
+    { "texto": "Este acertijo no dejó dormir a mis consejeros.", "gesto": "picaro", "antes": 0.35 },
+    { "texto": "Te la doy, y sigue siendo mía.", "gesto": "curioso", "antes": 0.9 },
+    { "texto": "No pesa nada, y hay reyes que no han podido sostenerla.", "gesto": "severo", "antes": 0.8 },
+    { "texto": "Si la rompo, no hace ruido. Pero tú lo oyes.", "gesto": "abajo", "antes": 0.8 },
+    { "texto": "¿Qué es?", "gesto": "curioso", "antes": 1.0, "grande": true },
+    { "texto": "¿Te atreves a responder?", "gesto": "sereno", "antes": 1.7 }
+  ],
+  "final": 2.6
+}

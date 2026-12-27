@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Estudio de video</title>
+<style>
+@font-face{font-family:Alegreya;font-weight:400 900;src:url('@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2') format('woff2')}
+html,body{margin:0;height:100%;background:#2b1420;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#velo{position:fixed;inset:0;background:linear-gradient(to top,rgb(30 10 18/.85),rgb(30 10 18/.55) 26%,transparent 50%)}
+/* fuera de los botones que las redes ponen abajo y a la derecha */
+#sub{position:fixed;left:44px;right:44px;top:66%;height:120px;display:grid;place-content:center;text-align:center;text-wrap:balance;
+ font:700 37px/1.13 Alegreya,serif;color:#fff3dc;text-shadow:0 2px 14px rgb(30 5 12/.9),0 1px 3px rgb(30 5 12/.9)}
+#sub.grande{font-size:64px;font-weight:800}
+#negro{position:fixed;inset:0;background:#1a0a10}
+</style></head>
+<body><canvas id="escena"></canvas><div id="velo"></div><div id="sub"></div><div id="negro"></div>
+<script type="module" src="./src/video.js"></script></body></html>

@@ -17,7 +17,7 @@ SALIDA = os.path.join(AQUI, '../src/personajes/aurelio')
 rng = np.random.default_rng(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
-ORO, CREMA, LEONADO = lineal('#d99a45'), lineal('#f3d9a8'), lineal('#c07f36')
+ORO, CREMA, LEONADO = lineal('#d9983f'), lineal('#f3d9a8'), lineal('#bd7a30')
 COBRE, CAOBA, OSCURO = lineal('#a4501c'), lineal('#5b2411'), lineal('#2a130c')
 
 CUELLO = V(0, 2.06, .34)   # origen de la cabeza
@@ -45,13 +45,13 @@ def f_cuerpo(p):
                 elipsoide(q, (.25, .10, .34), (.125, .105, .15)))
     dedos = [elipsoide(q, (.25 + x, .068, z), (.043, .066, .075))
              for x, z in ((-.09, .435), (-.032, .475), (.032, .475), (.09, .435))]
-    pata = unir(.035, pata, *dedos)
+    pata = unir(.022, pata, *dedos)
     muslo = unir(.12,
                  elipsoide(q, (.36, .48, -.34), (.19, .43, .40), rx=-.35),
                  hueso(q, (.40, .52, -.10), (.43, .30, -.02), .19, .13))
     pie = unir(.07, hueso(q, (.46, .11, -.45), (.48, .10, .10), .10, .105),
                elipsoide(q, (.48, .10, .16), (.125, .10, .15)))
-    pie = unir(.035, pie, *[elipsoide(q, (.48 + x, .066, z), (.043, .064, .072))
+    pie = unir(.022, pie, *[elipsoide(q, (.48 + x, .066, z), (.043, .064, .072))
                            for x, z in ((-.088, .255), (-.031, .292), (.031, .292), (.088, .255))])
     d = unir(.13, tronco, hombro)
     d = unir(.10, d, pata)
@@ -61,36 +61,40 @@ def f_cuerpo(p):
 
 
 # --- cabeza (local, sin escala) -----------------------------------------------
-OJO = V(.107, .062, .196)
+OJO = V(.106, .060, .203)
 
 
 def f_cabeza(p):
     q = espejo(p)
     d = unir(.12,
              elipsoide(q, (0, .055, -.03), (.215, .215, .235)),
-             elipsoide(q, (.125, -.045, .06), (.115, .125, .15)))
+             elipsoide(q, (.112, -.050, .055), (.102, .128, .150)))
     # puente nasal ancho y largo, el rasgo que hace león y no gato
     nariz = unir(.05, hueso(q, (.030, .125, .13), (.036, -.008, .385), .068, .047),
                  hueso(q, (0, .135, .13), (0, .004, .392), .066, .047))
     d = unir(.075, d, nariz)
-    d = unir(.055, d, elipsoide(q, (.092, .122, .182), (.080, .034, .060), rz=.22))
-    d = unir(.05, d, elipsoide(q, (.150, .005, .165), (.060, .045, .070), rz=-.4))
-    belfo = elipsoide(q, (.062, -.082, .322), (.080, .066, .098))
+    d = unir(.055, d, elipsoide(q, (.092, .130, .186), (.084, .028, .060), rz=.34))
+    d = unir(.035, d, elipsoide(q, (.152, .006, .165), (.072, .029, .094), rz=.42))
+    d = restar(.05, d, elipsoide(q, (.182, -.074, .205), (.058, .040, .092), rz=.34))
+    # quijada ancha y recta
+    d = unir(.05, d, elipsoide(q, (.110, -.135, .085), (.062, .048, .115)))
+    belfo = elipsoide(q, (.064, -.084, .322), (.080, .062, .104))
     d = unir(.045, d, belfo)
     # surco del labio y mejilla
-    d = restar(.02, d, hueso(q, (0, -.05, .435), (0, -.15, .41), .006, .008))
-    d = restar(.035, d, elipsoide(q, OJO + V(.002, 0, .036), (.051, .033, .036), rz=.16))
+    d = restar(.02, d, hueso(q, (0, -.04, .44), (0, -.15, .42), .007, .010))
+    d = restar(.035, d, elipsoide(q, OJO + V(.002, 0, .036), (.054, .034, .036), rz=.20))
     # boca: hueco para la mandíbula
-    d = restar(.02, d, elipsoide(q, (0, -.185, .20), (.105, .065, .20)))
+    d = restar(.02, d, elipsoide(q, (0, -.178, .20), (.098, .052, .205)))
     return d
 
 
 def f_mandibula(p):   # relativo a PALADAR
     q = espejo(p)
     d = unir(.05,
-             hueso(q, (.075, -.035, .05), (.028, -.066, .262), .042, .038),
-             elipsoide(q, (0, -.084, .262), (.052, .040, .052)))
-    return unir(.05, d, elipsoide(q, (0, -.07, .13), (.085, .040, .14)))
+             hueso(q, (.075, -.035, .05), (.034, -.050, .270), .042, .040),
+             elipsoide(q, (0, -.062, .300), (.058, .046, .050)))
+    d = unir(.05, d, elipsoide(q, (0, -.055, .15), (.080, .046, .15)))
+    return np.maximum(d, q[:, 1] + .026 + .05 * np.maximum(q[:, 2] - .28, 0))
 
 
 def f_oreja(p):
@@ -160,12 +164,16 @@ col = np.tile(ORO, (len(v), 1))
 col = mezcla(col, LEONADO, .9 * zona(v, (0, .10, .24), (.075, .15, .22)))
 col = mezcla(col, COBRE, .5 * zona(v, (0, .24, .08), (.07, .12, .16)))
 col = mezcla(col, CREMA, .95 * zona(v, (.07, -.095, .34), (.10, .075, .12)))
-col = mezcla(col, CREMA, .85 * zona(v, (.108, .008, .205), (.055, .026, .07)))
-col = mezcla(col, CREMA, .6 * zona(v, (.095, .165, .17), (.05, .025, .08)))
-col = mezcla(col, OSCURO, .95 * zona(v, OJO, (.062, .036, .07)))
-col = mezcla(col, OSCURO, .8 * zona(v, (.052, .030, .262), (.017, .034, .05)))  # lagrimal
+col = mezcla(col, CREMA, .9 * zona(v, (.112, .012, .215), (.066, .020, .08)))
+col = mezcla(col, CREMA, .45 * zona(v, (.100, .108, .20), (.050, .012, .08)))
+ceja = np.abs(v[:, 1] - .118 - .34 * (np.abs(v[:, 0]) - .085)) / .014
+col = mezcla(col, COBRE, .5 * escalon(1.2, .3, ceja) * escalon(.035, .055, np.abs(v[:, 0])) * escalon(.175, .13, np.abs(v[:, 0])) * (v[:, 2] > .12))
+hueco = zona(v, (.165, -.055, .19), (.055, .026, .09))
+col = mezcla(col, LEONADO, .7 * hueco)
+col = mezcla(col, OSCURO, .95 * zona(v, OJO + V(.002, .001, 0), (.055, .034, .07)))
+col = mezcla(col, OSCURO, .75 * zona(v, (.057, .030, .262), (.013, .026, .05)))  # lagrimal
 col = mezcla(col, OSCURO, .7 * escalon(.010, .002, np.abs(v[:, 0])) * escalon(-.03, -.06, v[:, 1]) * escalon(.34, .38, v[:, 2]))
-col = mezcla(col, lineal('#4a1216'), escalon(-.118, -.135, v[:, 1]) * escalon(.10, .07, np.abs(v[:, 0])) * escalon(.02, .06, v[:, 2]))
+col = mezcla(col, lineal('#4a1216'), escalon(-.122, -.138, v[:, 1]) * escalon(.10, .07, np.abs(v[:, 0])) * escalon(.02, .06, v[:, 2]))
 for fila in range(3):                                  # raíces de los bigotes
     for k in range(4):
         w = V(.068 + .017 * k, -.060 - .022 * fila, 0)
@@ -176,7 +184,7 @@ o_cabeza = malla('CabezaPiel', v, c, m_pelo, cabeza, col)
 v, c = piel(f_mandibula, (-.16, -.16, -.06), (.16, .05, .40), .0095 * fino)
 col = np.tile(CREMA, (len(v), 1))
 col = mezcla(col, ORO, .8 * escalon(.18, .02, v[:, 2]))
-col = mezcla(col, lineal('#5a1a1c'), escalon(-.034, -.026, v[:, 1]))
+col = mezcla(col, lineal('#5a1a1c'), escalon(-.034, -.028, v[:, 1]))
 o_mand = malla('MandibulaPiel', v, c, m_pelo, mandibula, col)
 
 v, c = piel(f_nariz, (-.08, -.06, -.04), (.08, .04, .04), .005 * fino)
@@ -186,7 +194,8 @@ extra = []
 for s, lado in ((-1, 'I'), (1, 'D')):
     # oreja con su propio eje para poder moverse
     e = nodo('Oreja' + lado, (s * .188, .190, .030), cabeza)
-    e.rotation_euler = (0, s * .62, s * .30)
+    e.rotation_euler = (0, s * .62, s * .42)
+    e.scale = (.84,) * 3
     v, c = piel(f_oreja, (-.10, -.05, -.07), (.10, .17, .07), .009 * fino)
     col = np.tile(LEONADO, (len(v), 1))
     col = mezcla(col, lineal('#7a3c22'), zona(v, (0, .066, .03), (.052, .066, .035)))
@@ -195,7 +204,7 @@ for s, lado in ((-1, 'I'), (1, 'D')):
     # ojo ámbar: iris, aro oscuro y pupila pintados sobre la esfera
     c0 = OJO * V(s, 1, 1)
     g = nodo('Ojo' + lado, c0, cabeza)
-    R, n, m = .0425, 40, 48
+    R, n, m = .0455, 56, 96
     vs, cs = [], []
     for i in range(n + 1):
         for j in range(m):
@@ -205,13 +214,16 @@ for s, lado in ((-1, 'I'), (1, 'D')):
     cs = [(i * m + j, (i + 1) * m + j, (i + 1) * m + (j + 1) % m, i * m + (j + 1) % m)
           for i in range(n) for j in range(m)]
     ang = np.degrees(np.arccos(np.clip(vs[:, 2], -1, 1)))
-    col = np.tile(lineal('#f0a51e'), (len(vs), 1))
-    col = mezcla(col, lineal('#ffd66b'), escalon(34, 20, ang))
-    col = mezcla(col, lineal('#a95a0c'), escalon(38, 48, ang))
-    col = mezcla(col, lineal('#1d0c06'), escalon(48, 54, ang))
-    col = mezcla(col, lineal('#0a0504'), escalon(19, 15, ang))
+    col = np.tile(lineal('#d98312'), (len(vs), 1))
+    col = mezcla(col, lineal('#f6bd45'), escalon(38, 24, ang))
+    az = np.arctan2(vs[:, 1], vs[:, 0])
+    fibra = .5 + .5 * np.sin(az * 31 + 2 * np.sin(az * 7)) * np.sin(az * 17 + 1)
+    col = mezcla(col, lineal('#9a4a08'), .75 * fibra * escalon(20, 30, ang))
+    col = mezcla(col, lineal('#a95a0c'), escalon(40, 52, ang))
+    col = mezcla(col, lineal('#1d0c06'), escalon(52, 58, ang))
+    col = mezcla(col, lineal('#0a0504'), escalon(23, 19.5, ang))
     extra.append(malla('OjoGlobo' + lado, vs * R, cs, m_ojo, g, col))
-    bri = vs * .0062 + V(-.013, .0145, .0402)
+    bri = vs * .0062 + V(-.013, .0165, .0428)
     extra.append(malla('OjoBrillo' + lado, bri, cs, m_brillo, g))
     # párpados: casquetes que giran sobre el ojo
     for nombre, signo in (('Sup', 1), ('Inf', -1)):
@@ -227,7 +239,7 @@ for s, lado in ((-1, 'I'), (1, 'D')):
             for j in range(32):
                 a = i * 33 + j
                 cw.append((a, a + 33, a + 34, a + 1) if signo > 0 else (a, a + 1, a + 34, a + 33))
-        cc = mezcla(np.tile(ORO if signo > 0 else CREMA, (len(w), 1)), OSCURO,
+        cc = mezcla(np.tile(LEONADO * .8 if signo > 0 else CREMA * .7, (len(w), 1)), OSCURO,
                     escalon(.016, .004, np.abs(w[:, 1])))
         extra.append(malla('ParpadoPiel' + nombre + lado, w, cw, m_parpado, pv, cc))
 
@@ -249,7 +261,7 @@ mel = Melena()
 anillos = 7 if not RAPIDO else 5
 for k in range(anillos):
     f = k / (anillos - 1)
-    n = int(38 + 14 * f)
+    n = int(52 + 18 * f)
     for i in range(n):
         th = 2 * np.pi * (i + .5 * (k % 2)) / n + azar(-.05, .05)
         rad = V(np.cos(th), np.sin(th), 0)
@@ -269,28 +281,28 @@ for k in range(anillos):
         d = rad * 1. + V(0, .10 * (1 - abajo), .30 - .75 * f)
         nor = norma(rad * .55 + V(0, 0, 1.))
         t = tono(f)
-        mel.poner(p, d, nor, largo, (.036 + .016 * f) * azar(.85, 1.2),
+        mel.poner(p, d, nor, largo, (.027 + .013 * f) * azar(.7, 1.3),
                   .55 + .35 * f + .25 * abs(rad[0]), azar(-.7, .7) + .35 * np.sign(rad[0]),
                   raiz_color=t * .62, punta_color=t * 1.18 + CREMA * .05)
 # nuca y coronilla: cubre el cráneo por detrás de la corona
-for i in range(150):
+for i in range(230):
     el, az = np.arcsin(azar(-.55, .98)), azar(-1.75, 1.75)
     u = V(np.cos(el) * np.sin(az), np.sin(el), -np.cos(el) * np.cos(az))
     p = V(0, .055, -.03) + u * V(.205, .205, .225)
     if p[2] > -.04 and p[1] > .1:
         continue
     t = tono(.75)
-    mel.poner(p, u * .55 + V(0, -.45, -.35), u, azar(.24, .36), azar(.042, .056), .7, azar(-.6, .6),
+    mel.poner(p, u * .55 + V(0, -.45, -.35), u, azar(.24, .36), azar(.030, .044), .7, azar(-.6, .6),
               raiz_color=t * .65, punta_color=t * 1.2 + CREMA * .04)
 o_mel = mel.objeto('MelenaCabeza', m_melena, cabeza)
 
 # barba en la mandíbula
 bar = Melena()
-for i in range(26):
-    x = azar(-.055, .055)
-    z = azar(.12, .295)
+for i in range(48):
+    x = azar(-.052, .052)
+    z = azar(.12, .315)
     t = tono(.12 + .35 * azar(0, 1))
-    bar.poner(V(x, -.095, z), V(x * 3, -1, .10 + z * .8), V(0, .1, 1), azar(.11, .19), azar(.016, .024),
+    bar.poner(V(x, -.085, z), V(x * 3, -1, .10 + z * .8), V(0, .1, 1), azar(.11, .19), azar(.011, .018),
               .3, azar(-.6, .6), raiz_color=t * .75, punta_color=t * 1.15, tramos=6)
 o_barba = bar.objeto('Barba', m_melena, mandibula)
 
@@ -299,7 +311,7 @@ pec = Melena()
 filas = 11 if not RAPIDO else 7
 for k in range(filas):
     f = k / (filas - 1)
-    n = 34
+    n = 46
     for i in range(n):
         th = 2 * np.pi * (i + .5 * (k % 2)) / n + azar(-.06, .06)
         frente = np.cos(th)                       # 1 delante, -1 detrás
@@ -312,7 +324,7 @@ for k in range(filas):
         n0 = gradiente(f_cuerpo, p[None])[0]
         t = tono(.30 + .55 * (1 - f) + (.15 if frente < 0 else 0))
         pec.poner(p - n0 * .02, n0 * .75 + V(0, -.85, 0), n0, azar(.30, .46) * (1.1 if frente > .3 else .95),
-                  azar(.044, .062), .75, azar(-.7, .7),
+                  azar(.030, .050), .75, azar(-.7, .7),
                   raiz_color=t * .6, punta_color=t * 1.2 + CREMA * .04)
 o_pecho = pec.objeto('MelenaPecho', m_melena, cuerpo)
 
@@ -491,33 +503,132 @@ bpy.ops.object.modifier_apply(modifier='Grosor')
 manto.data.polygons.foreach_set('use_smooth', [True] * len(manto.data.polygons))
 bpy.context.view_layer.update()
 
+# --- colmillos, lengua y garras ----------------------------------------------------
+m_marfil = material('Marfil', '#f4e6c8', .28)
+m_garra = material('Garra', '#3b241a', .32)
+m_lengua = material('Lengua', '#b4505a', .4)
+
+
+def punta(nombre, base, dire, largo, r, mat, padre):
+    d = norma(V(*dire))
+    l = norma(np.cross(d, V(1, .1, 0)))
+    m = np.cross(l, d)
+    vs, cs = [], []
+    for i in range(9):
+        t = i / 8
+        for j in range(10):
+            a = 2 * np.pi * j / 10
+            vs.append(V(*base) + d * largo * t + V(0, -1, 0) * largo * .22 * t * t +
+                      (l * np.cos(a) + m * np.sin(a)) * r * (1 - t ** 1.6 * .97))
+            if i < 8:
+                cs.append((i * 10 + j, i * 10 + (j + 1) % 10, i * 10 + 10 + (j + 1) % 10, i * 10 + 10 + j))
+    return malla(nombre, np.array(vs), cs, mat, padre)
+
+
+for s in (-1, 1):
+    punta('Colmillo', (s * .046, -.120, .362), (0, -1, .05), .016, .0095, m_marfil, cabeza)
+    punta('ColmilloInf', (s * .034, -.040, .305), (0, 1, .05), .030, .0085, m_marfil, mandibula)
+    for x, z in ((-.09, .435), (-.032, .475), (.032, .475), (.09, .435)):
+        punta('Garra', (s * (.25 + x), .070, z + .062), (0, -.12, 1), .042, .0125, m_garra, cuerpo)
+    for x, z in ((-.088, .255), (-.031, .292), (.031, .292), (.088, .255)):
+        punta('Garra', (s * (.48 + x), .068, z + .060), (0, -.12, 1), .040, .012, m_garra, cuerpo)
+v, c = piel(lambda p: restar(.02, elipsoide(p, (0, -.030, .17), (.046, .018, .125)), elipsoide(p, (0, -.008, .19), (.006, .014, .12))),
+            (-.06, -.06, .02), (.06, .01, .32), .008)
+malla('Lengua', v, c, m_lengua, mandibula)
+
+# --- pelaje para render: hebras reales, no viajan a la página web ---------------------
+if '--sin-pelo' not in sys.argv:
+    q_ = .35 if RAPIDO else 1.
+    m_hebra, m_hebra_larga = material_pelo('Hebra corta', .38), material_pelo('Hebra larga', .34, .6)
+
+    def flujo_cara(p):
+        d = norma(p - V(0, -.03, .46))
+        d[:, 1] += .25 * escalon(.0, .15, p[:, 1])
+        return d
+
+    def cara_vale(p):
+        r = espejo(p)
+        ojo = np.linalg.norm((r - OJO - V(0, 0, .02)) / V(.058, .040, .07), axis=1) > 1
+        boca_ = ~((p[:, 1] < -.118) & (np.abs(p[:, 0]) < .095) & (p[:, 2] > .03) & (p[:, 2] < .41))
+        nar = np.linalg.norm((p - V(0, -.012, .425)) / V(.066, .046, .05), axis=1) > 1
+        return ojo & boca_ & nar
+
+    def largo_cara(p):
+        return .013 + .024 * escalon(.36, .02, p[:, 2])
+
+    pelo_corto('Pelo cara', o_cabeza, f_cabeza, int(110000 * q_), flujo_cara, largo_cara, m_hebra, rng, .00075, cara_vale)
+    pelo_corto('Pelo menton', o_mand, f_mandibula, int(16000 * q_), lambda p: V(0, -.8, -.5) + p * 0,
+               lambda p: .022 + 0 * p[:, 0], m_hebra, rng, .00075, lambda p: p[:, 1] < -.040)
+    pelo_corto('Pelo cuerpo', o_cuerpo, f_cuerpo, int(150000 * q_),
+               lambda p: V(0, -1, .1) + V(0, .9, 1.2) * escalon(.16, .08, p[:, 1])[:, None],
+               lambda p: .018 + .030 * escalon(.1, .7, p[:, 1]), m_hebra, rng, .0013)
+    for o in extra:
+        if o.name.startswith('OrejaPiel'):
+            pelo_corto('Pelo ' + o.name, o, f_oreja, int(12000 * q_), lambda p: V(0, 1, .15) + p * 0,
+                       lambda p: .020 + 0 * p[:, 0], m_hebra, rng, .00075)
+    h_ = 16 if RAPIDO else 64
+    pelo_largo('Pelo melena', mel, h_, m_hebra_larga, cabeza, rng, .00105)
+    pelo_largo('Pelo pecho', pec, h_, m_hebra_larga, cuerpo, rng, .0013)
+    pelo_largo('Pelo barba', bar, h_, m_hebra_larga, mandibula, rng, .0008)
+    pelo_largo('Pelo borla', borla, h_, m_hebra_larga, cuerpo, rng)
+
 # --- sombreado y entrega --------------------------------------------------------------
 sombra_en_vertices([o_cuerpo, o_cabeza, o_mand, o_mel, o_barba, o_pecho, manto, o_cola, o_borla,
                     *[o for o in extra if o.name.startswith('OrejaPiel')]], rayos=8 if RAPIDO else 20)
 print('vértices', sum(len(o.data.vertices) for o in bpy.data.objects if o.type == 'MESH'))
 os.makedirs(SALIDA, exist_ok=True)
 if not RAPIDO:
-    bpy.ops.export_scene.gltf(filepath=os.path.join(SALIDA, 'aurelio.glb'), export_format='GLB', export_yup=True,
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in bpy.data.objects:
+        o.select_set(o.type != 'CURVES')
+    bpy.ops.export_scene.gltf(use_selection=True, filepath=os.path.join(SALIDA, 'aurelio.glb'), export_format='GLB', export_yup=True,
                               export_vertex_color='ACTIVE', export_all_vertex_colors=False,
                               export_animations=False, export_cameras=False, export_lights=False)
     print('glb', os.path.getsize(os.path.join(SALIDA, 'aurelio.glb')) // 1024, 'KB')
 
 # --- estudio para previas y para abrir en Blender ---------------------------------------
 for n in ('I', 'D'):
-    bpy.data.objects['ParpadoSup' + n].rotation_euler = (-.52, 0, 0)
-    bpy.data.objects['ParpadoInf' + n].rotation_euler = (.50, 0, 0)
-piso = malla('Estudio', suelo_v * 4, [(3, 2, 1, 0)], material('Piso', '#6b4a3a', .8))
+    bpy.data.objects['ParpadoSup' + n].rotation_euler = (-.66, 0, .10 if n == 'D' else -.10)
+    bpy.data.objects['ParpadoInf' + n].rotation_euler = (.50, 0, .10 if n == 'D' else -.10)
+    bpy.data.objects['Ojo' + n].rotation_euler = (0, 0, -.03 if n == 'D' else .03)
+for m, k in ((m_melena, .35), (m_pelo, .8)):          # bajo el pelo, la escultura es solo relleno
+    t = m.node_tree
+    mz = t.nodes.new('ShaderNodeHueSaturation')
+    mz.inputs['Value'].default_value = k
+    en = t.nodes['Principled BSDF'].inputs['Base Color']
+    t.links.new(en.links[0].from_socket, mz.inputs['Color'])
+    t.links.new(mz.outputs[0], en)
+m_manto.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = .15
+piso = malla('Estudio', suelo_v * 4, [(3, 2, 1, 0)], material('Piso', '#5b3327', .55))
+malla('Fondo', np.array([(-30, -1, -3.2), (30, -1, -3.2), (30, 20, -3.2), (-30, 20, -3.2)], float), [(0, 1, 2, 3)],
+      material('Fondo', '#4a141c', .9))
+rayos, caras_ = [], []
+for i in range(32):
+    a, L = 2 * np.pi * i / 32, (.42 if i % 2 else .68)
+    u, w_ = V(np.sin(a), np.cos(a), 0), V(np.cos(a), -np.sin(a), 0)
+    n_ = len(rayos)
+    rayos += [u * 1.16 - w_ * .06, u * 1.16 + w_ * .06, u * (1.16 + L), u * (1.16 + L * .3) + V(0, 0, .05)]
+    caras_ += [(n_, n_ + 3, n_ + 2), (n_ + 3, n_ + 1, n_ + 2), (n_, n_ + 1, n_ + 3)]
+halo = malla('Halo', np.array(rayos) + V(0, 2.2, -2.6), caras_, m_oro)
+halo.data.polygons.foreach_set('use_smooth', [False] * len(halo.data.polygons))
+bpy.ops.mesh.primitive_torus_add(major_radius=1.1, minor_radius=.035, major_segments=128, location=a_blender(V(0, 2.2, -2.6)),
+                                 rotation=(np.pi / 2, 0, 0))
+bpy.context.object.data.materials.append(m_oro)
+bpy.ops.object.shade_smooth()
 w = bpy.data.worlds.new('Cielo')
 esc.world = w
 w.use_nodes = True
-w.node_tree.nodes['Background'].inputs[0].default_value = (.55, .42, .38, 1)
+w.node_tree.nodes['Background'].inputs[0].default_value = (.60, .46, .42, 1)
 w.node_tree.nodes['Background'].inputs[1].default_value = .55
 
 
 def foco(pos, tipo, e, col, tam):
     l = bpy.data.lights.new('Luz', tipo)
     l.energy, l.color = e, col
-    l.size = tam
+    if tipo == 'SPOT':
+        l.spot_size, l.spot_blend, l.shadow_soft_size = 1.0, .8, tam / 3
+    else:
+        l.size = tam
     o = bpy.data.objects.new('Luz', l)
     o.location = a_blender(V(*pos))
     o.rotation_euler = (a_blender(V(0, 1.3, 0)) - a_blender(V(*pos))).__class__ and \
@@ -525,8 +636,9 @@ def foco(pos, tipo, e, col, tam):
     esc.collection.objects.link(o)
 
 
-foco((3, 4, 4), 'AREA', 330, (1, .84, .64), 1.6)
-foco((-3, 3.5, -3.5), 'AREA', 420, (1, .55, .28), 1.5)
+foco((3, 4, 4), 'AREA', 430, (1, .87, .70), 1.8)
+foco((-3.2, 3.8, -2.2), 'SPOT', 1700, (1, .60, .32), 1.4)
+foco((3.4, 3.2, -2.0), 'SPOT', 800, (1, .72, .5), 1.2)
 cam = bpy.data.objects.new('Camara', bpy.data.cameras.new('Camara'))
 esc.collection.objects.link(cam)
 esc.camera = cam
@@ -538,7 +650,7 @@ def encuadre(pos, mira, lente):
     cam.data.lens = lente
 
 
-encuadre((1.7, 1.7, 5.4), (0, 1.25, 0), 50)
+encuadre((.75, 2.15, 4.3), (.02, 1.93, .1), 62)
 if not RAPIDO:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(AQUI, 'aurelio.blend')), compress=True)
 if PREVIA:
@@ -548,8 +660,8 @@ if PREVIA:
     esc.cycles.use_denoising = True
     esc.render.resolution_x = esc.render.resolution_y = 640
     esc.view_settings.view_transform = 'AgX'
-    for n, a in {'cuerpo': ((1.7, 1.7, 5.4), (0, 1.2, 0), 50), 'cara': ((.35, 2.2, 3.0), (0, 2.08, .3), 62),
-                 'perfil': ((-4.6, 1.9, 1.6), (0, 1.25, -.1), 45), 'espalda': ((2.6, 2.4, -4.6), (0, 1.1, -.2), 45)}.items():
+    for n, a in {'cuerpo': ((1.7, 1.7, 5.4), (0, 1.2, 0), 50), 'cara': ((0, 2.14, 3.3), (0, 2.12, .3), 72),
+                 'perfil': ((-3.6, 2.2, 2.0), (0, 1.95, .2), 70), 'patas': ((1.9, 2.25, 2.7), (0, 2.12, .3), 72)}.items():
         encuadre(*a)
         esc.render.filepath = os.path.join(PREVIA, n + '.png')
         bpy.ops.render.render(write_still=True)

@@ -99,7 +99,7 @@ def proyectar(f, p, hacia):
 def mechon(raiz, dire, normal, largo, ancho, gravedad, rizo, tramos=9, lados=6):
     """Mechón ahusado y curvo. Devuelve vértices, caras y t (0 raíz, 1 punta)."""
     p, d = raiz.copy(), norma(dire)
-    vs, ts = [], []
+    vs, ts, eje = [], [], []
     ang = np.arange(lados) / lados * 2 * np.pi
     for i in range(tramos + 1):
         t = i / tramos
@@ -108,6 +108,7 @@ def mechon(raiz, dire, normal, largo, ancho, gravedad, rizo, tramos=9, lados=6):
         w = ancho * (np.sin(np.pi * min(1, .20 + .80 * t ** .8)) ** .75 + .012)
         sec = np.cos(ang)[:, None] * lado * w + np.sin(ang)[:, None] * nn * w * .42
         vs.append(p + sec)
+        eje.append((p, lado, nn, w))
         ts += [t] * lados
         curva = lado * rizo * np.cos(t * np.pi * 1.35)
         d = norma(d + (V(0, -1, 0) * gravedad + curva) / tramos * 2)
@@ -119,7 +120,7 @@ def mechon(raiz, dire, normal, largo, ancho, gravedad, rizo, tramos=9, lados=6):
             caras.append((a, b, b + lados, a + lados))
     caras.append(tuple(range(lados))[::-1])
     caras.append(tuple(tramos * lados + j for j in range(lados)))
-    return np.concatenate(vs), caras, np.array(ts)
+    return np.concatenate(vs), caras, np.array(ts), eje
 
 
 class Melena:
@@ -127,9 +128,11 @@ class Melena:
 
     def __init__(self):
         self.v, self.c, self.col, self.uv, self.n = [], [], [], [], 0
+        self.ejes = []
 
     def poner(self, *a, raiz_color, punta_color, **k):
-        v, c, t = mechon(*a, **k)
+        v, c, t, eje = mechon(*a, **k)
+        self.ejes.append((eje, raiz_color, punta_color))
         self.v.append(v)
         self.c += [tuple(i + self.n for i in f) for f in c]
         self.n += len(v)
@@ -141,6 +144,95 @@ class Melena:
     def objeto(self, nombre, mat, padre=None):
         return malla(nombre, np.concatenate(self.v), self.c, mat, padre,
                      np.concatenate(self.col), np.concatenate(self.uv))
+
+
+# --- pelo hebra por hebra (solo para renders en Blender) ------------------------
+def hebras(nombre, pos, color, radio, mat, padre):
+    """pos: H×P×3, color: H×3, radio: P. Crea un objeto de curvas de pelo."""
+    H, P = pos.shape[:2]
+    cu = bpy.data.hair_curves.new(nombre)
+    cu.add_curves([P] * H)
+    cu.attributes['position'].data.foreach_set('vector', a_blender(pos).astype('f4').ravel())
+    r = cu.attributes.get('radius') or cu.attributes.new('radius', 'FLOAT', 'POINT')
+    r.data.foreach_set('value', np.tile(radio, H).astype('f4'))
+    at = cu.attributes.new('Tono', 'FLOAT_COLOR', 'CURVE')
+    at.data.foreach_set('color', np.c_[np.clip(color, 0, 1), np.ones(H)].astype('f4').ravel())
+    cu.materials.append(mat)
+    o = bpy.data.objects.new(nombre, cu)
+    o.parent = padre
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def pelo_corto(nombre, o, f, n, flujo, largo, mat, rng, radio=.0011, vale=None, P=4):
+    """Siembra pelo sobre la piel de `o` peinado según flujo(p). Toma el color de la piel."""
+    me = o.data
+    v = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get('co', v)
+    v = v.reshape(-1, 3)
+    v = np.stack([v[:, 0], v[:, 2], -v[:, 1]], 1)
+    col = np.empty(len(v) * 4)
+    me.color_attributes['Color'].data.foreach_get('color', col)
+    col = col.reshape(-1, 4)[:, :3]
+    tri = np.array([p.vertices[:] for p in me.polygons])
+    T = v[tri]
+    area = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1)
+    k = rng.choice(len(tri), n, p=area / area.sum())
+    b = rng.dirichlet((1, 1, 1), n)
+    p, c = np.einsum('ij,ijk->ik', b, T[k]), np.einsum('ij,ijk->ik', b, col[tri[k]])
+    if vale is not None:
+        m = vale(p)
+        p, c = p[m], c[m]
+    nn = gradiente(f, p)
+    d = flujo(p)
+    d = norma(d - nn * np.sum(d * nn, 1, keepdims=True) + rng.normal(0, .13, p.shape))
+    L = (largo(p) * rng.uniform(.7, 1.25, len(p)))[:, None]
+    t = np.linspace(0, 1, P)
+    pos = np.stack([p - nn * .002 + L * (d * s * .95 + nn * .42 * np.sin(s * 2.2) * .8) for s in t], 1)
+    return hebras(nombre, pos, c * V(1.14, 1., .84) * rng.uniform(.82, 1.25, (len(p), 1)), radio * (1 - .75 * t), mat, o.parent)
+
+
+def pelo_largo(nombre, melena, por_mechon, mat, padre, rng, radio=.0017):
+    """Convierte cada mechón esculpido en un haz de hebras."""
+    P0, C0 = [], []
+    for eje, c0, c1 in melena.ejes:
+        t = np.linspace(0, 1, len(eje))
+        E = [np.array([e[i] for e in eje]) for i in range(4)]
+        a, r = rng.uniform(0, 6.283, por_mechon), np.sqrt(rng.uniform(0, 1, por_mechon)) * 1.55
+        alto = rng.uniform(.80, 1.10, por_mechon)
+        fase = rng.uniform(0, 6.283, por_mechon)
+        for k in range(por_mechon):
+            ti = np.minimum(t * alto[k], 1)
+            c, l, n, w = [np.stack([np.interp(ti, t, q[:, j]) for j in range(3)], 1) if q.ndim == 2 else np.interp(ti, t, q) for q in E]
+            w = np.maximum(w, .10 * E[3].max())[:, None]
+            onda = (.10 * np.sin(t * 7 + fase[k]) * E[3].max() * t)[:, None]
+            P0.append(c + l * (np.cos(a[k]) * r[k] * w + onda) + n * np.sin(a[k]) * r[k] * w * .75)
+            C0.append((c0 * .35 + c1 * .65) * V(1.7, 1.12, .66) * rng.uniform(.7, 1.3))
+    tt = np.linspace(0, 1, len(melena.ejes[0][0]))
+    return hebras(nombre, np.array(P0), np.array(C0), radio * (1 - .8 * tt ** 2), mat, padre)
+
+
+def material_pelo(nombre, rug=.32, mate=0.):
+    """mate mezcla un acabado difuso que conserva el color bajo luz fuerte."""
+    m = bpy.data.materials.new(nombre)
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    s, h, a = (t.nodes.new(x) for x in ('ShaderNodeOutputMaterial', 'ShaderNodeBsdfHairPrincipled', 'ShaderNodeAttribute'))
+    a.attribute_name = 'Tono'
+    h.parametrization = 'COLOR'
+    h.inputs['Roughness'].default_value = rug
+    h.inputs['Radial Roughness'].default_value = .45
+    h.inputs['Random Roughness'].default_value = .3
+    t.links.new(a.outputs['Color'], h.inputs['Color'])
+    b, x = t.nodes.new('ShaderNodeBsdfPrincipled'), t.nodes.new('ShaderNodeMixShader')
+    b.inputs['Roughness'].default_value, b.inputs['Specular IOR Level'].default_value = .6, .2
+    x.inputs[0].default_value = mate
+    t.links.new(a.outputs['Color'], b.inputs['Base Color'])
+    t.links.new(h.outputs[0], x.inputs[1])
+    t.links.new(b.outputs[0], x.inputs[2])
+    t.links.new(x.outputs[0], s.inputs[0])
+    return m
 
 
 # --- Blender -----------------------------------------------------------------

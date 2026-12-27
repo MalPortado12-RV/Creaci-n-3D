@@ -14,7 +14,7 @@ pnpm test
 - **Quién es:** un león rey que recibe al atardecer a quien quiera sentarse a escuchar.
 - **Carácter:** sabio y pausado, con un punto de picardía.
 - **Cómo habla:** frases cortas, imágenes concretas, de tú. Nunca regaña ni explica la moraleja: termina con una pregunta.
-- **Aspecto:** melena del oro al caoba, ojos ámbar, corona con granates, manto granate con soles bordados.
+- **Aspecto:** melena del oro al caoba, ojos ámbar, pómulos altos y mirada firme, corona con granates, manto granate con soles bordados.
 - **Frase:** «Muchos me piden respuestas. A los que aprecio, les regalo preguntas.»
 
 ## Cómo crecer
@@ -36,6 +36,8 @@ pnpm test
 python blender/aurelio.py                          # modelo final
 python blender/aurelio.py --rapido --previa salida  # borrador con cuatro vistas
 ```
+
+El `.blend` incluye pelo real, hebra por hebra, para renders y videos. La página usa la versión ligera, con mechones esculpidos. Con `--sin-pelo` se genera más rápido.
 
 Regenerar sobrescribe el `.blend`: guarda con otro nombre los cambios que hagas a mano. La página usa el `.glb`, no el `.blend`.
 

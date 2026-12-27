@@ -6,13 +6,13 @@ import modelo from './aurelio.glb?inline';
 // Poses como objetivos: [cabeceo, giro, inclinación] de la cabeza, párpado (0 abierto,
 // 1 cerrado), orejas (+ atentas), mirada [x, y].
 const GESTOS = {
-  sereno: { cabeza: [.02, 0, 0], parpado: .20, orejas: 0, mirada: [0, 0] },
-  lejos: { cabeza: [-.13, .34, .02], parpado: .05, orejas: .3, mirada: [.22, .06] },
-  abajo: { cabeza: [.21, -.12, -.03], parpado: .34, orejas: -.35, mirada: [0, -.16] },
-  curioso: { cabeza: [.03, -.06, .20], parpado: 0, orejas: .55, mirada: [0, .03] },
-  severo: { cabeza: [.12, .06, 0], parpado: .26, orejas: -.25, mirada: [0, .08] },
-  picaro: { cabeza: [.07, .17, -.15], parpado: .22, orejas: .4, mirada: [-.24, .03] },
-  asiente: { cabeza: [.03, 0, .02], parpado: .1, orejas: .15, mirada: [0, 0], asentir: 1 },
+  sereno: { cabeza: [.02, 0, 0], parpado: .15, orejas: 0, mirada: [0, 0] },
+  lejos: { cabeza: [-.13, .34, .02], parpado: .13, orejas: .3, mirada: [.22, .06] },
+  abajo: { cabeza: [.21, -.12, -.03], parpado: .22, orejas: -.35, mirada: [0, -.16] },
+  curioso: { cabeza: [.03, -.06, .20], parpado: .08, orejas: .55, mirada: [0, .03] },
+  severo: { cabeza: [.12, .06, 0], parpado: .17, orejas: -.25, mirada: [0, .08] },
+  picaro: { cabeza: [.07, .17, -.15], parpado: .16, orejas: .4, mirada: [-.24, .03] },
+  asiente: { cabeza: [.03, 0, .02], parpado: .14, orejas: .15, mirada: [0, 0], asentir: 1 },
   cierra: { cabeza: [.16, 0, 0], parpado: 1, orejas: -.2, mirada: [0, 0] },
 };
 export const gestos = Object.keys(GESTOS);
@@ -80,7 +80,7 @@ float altura(){`);
   const nodo = n => grupo.getObjectByName(n);
   const cabeza = nodo('Cabeza'), mandibula = nodo('Mandibula'), borla = nodo('Borla'), cola = nodo('Cola');
   const lados = ['I', 'D'].map((l, i) => ({
-    signo: i ? 1 : -1, ojo: nodo('Ojo' + l), sup: nodo('ParpadoSup' + l), inf: nodo('ParpadoInf' + l), oreja: nodo('Oreja' + l),
+    signo: i ? 1 : -1, ojo: nodo('Ojo' + l), brillo: nodo('OjoBrillo' + l), sup: nodo('ParpadoSup' + l), inf: nodo('ParpadoInf' + l), oreja: nodo('Oreja' + l),
   }));
   lados.forEach(l => { l.reposo = l.oreja.rotation.clone(); });
 
@@ -96,7 +96,7 @@ float altura(){`);
   }
 
   let meta = GESTOS.sereno, desde = 0, t = 0, hablando = false, boca = 0, parpadeo = 2.5, quieto = false;
-  const a = { p: 0, y: 0, r: 0, parpado: .12, orejas: 0, mx: 0, my: 0 };
+  const a = { p: 0, y: 0, r: 0, parpado: .04, orejas: 0, mx: 0, my: 0 };
   const foco = new THREE.Vector3();
 
   // tres cuartos: el cuerpo se gira un poco y la cabeza vuelve hacia quien escucha
@@ -132,9 +132,10 @@ float altura(){`);
       const cierre = parpadeo < 0 ? Math.sin(Math.min(1, -parpadeo / .2) * Math.PI) : 0;
       const p = Math.max(a.parpado, cierre);
       for (const l of lados) {
-        l.sup.rotation.set(-.47 + p * .66 - a.my * .4 * (1 - p), 0, l.signo * .10 * (1 - p));
+        l.sup.rotation.set(-.70 + p * .88 - a.my * .4 * (1 - p), 0, l.signo * .10 * (1 - p));
         l.inf.rotation.set(.52 - p * .36, 0, 0);
-        l.ojo.rotation.set(-a.my, a.mx, 0);
+        l.ojo.rotation.set(-a.my, a.mx - l.signo * .03, 0);
+        l.brillo.visible = p < .45;
         const tic = vivo * Math.max(0, Math.sin(t * .43 + l.signo) - .985) * 14 * Math.sin(t * 26);
         l.oreja.rotation.set(l.reposo.x + a.orejas * .12, l.reposo.y - l.signo * a.orejas * .30, l.reposo.z - l.signo * (a.orejas * .16 + tic));
       }

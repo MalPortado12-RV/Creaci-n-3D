@@ -3,9 +3,11 @@
 Uso: python sonido.py guion.json CARPETA_DEL_MODELO SALIDA [--voz 6]
 Deja en SALIDA banda.wav y guion.json (lo que lee video.html).
 """
+import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import numpy as np
 import sherpa_onnx
@@ -19,13 +21,23 @@ VOZ = int(sys.argv[sys.argv.index('--voz') + 1]) if '--voz' in sys.argv else 6
 G = json.load(open(guion))
 os.makedirs(salida, exist_ok=True)
 
-cfg = sherpa_onnx.OfflineTtsConfig()
-for a, f in dict(duration_predictor='duration_predictor.onnx', text_encoder='text_encoder.onnx',
-                 vector_estimator='vector_estimator.onnx', vocoder='vocoder.onnx', tts_json='tts.json',
-                 unicode_indexer='unicode_indexer.bin', voice_style='voice.bin').items():
-    setattr(cfg.model.supertonic, a, os.path.join(modelo, f))
-cfg.model.num_threads = 4
-tts = sherpa_onnx.OfflineTts(cfg)
+def supertonic():
+    cfg = sherpa_onnx.OfflineTtsConfig()
+    for a, f in dict(duration_predictor='duration_predictor.onnx', text_encoder='text_encoder.onnx',
+                     vector_estimator='vector_estimator.onnx', vocoder='vocoder.onnx', tts_json='tts.json',
+                     unicode_indexer='unicode_indexer.bin', voice_style='voice.bin').items():
+        setattr(cfg.model.supertonic, a, os.path.join(modelo, f))
+    cfg.model.num_threads = 4
+    return sherpa_onnx.OfflineTts(cfg)
+
+
+def kokoro():
+    from voces import Kokoro
+    return Kokoro(modelo)
+
+
+MOTOR = {}
+RITMO = G.get('velocidad', 1.)
 
 
 def filtro(x, f, tipo, orden=2):
@@ -34,24 +46,39 @@ def filtro(x, f, tipo, orden=2):
 
 def decir(texto, quien=None):
     v = G.get('voces', {}).get(quien, {})
-    g = sherpa_onnx.GenerationConfig()
-    g.sid, g.speed, g.num_steps, g.extra = v.get('voz', VOZ), v.get('vel', 1.0), 24, {'lang': 'es'}
-    a = tts.generate(texto, g)
-    x = np.array(a.samples)
+    cual = kokoro if 'mezcla' in v else supertonic
+    tts = MOTOR.get(cual) or MOTOR.setdefault(cual, cual())
+    if 'mezcla' in v:
+        x = resample_poly(tts.decir(texto, v['mezcla'], v.get('vel', 1.0) * RITMO), 147, 80)
+        x = x * .4 / np.abs(x).max()
+    else:
+        g = sherpa_onnx.GenerationConfig()
+        g.sid, g.speed, g.num_steps, g.extra = v.get('voz', VOZ), v.get('vel', 1.0) * RITMO, 24, {'lang': 'es'}
+        x = np.array(tts.generate(texto, g).samples)
     # tono > 1 agranda el cuerpo (más grave); < 1 lo achica. 1.07 son ~1,2 semitonos
     x = resample_poly(x, round(v.get('tono', 1.07) * 100), 100)
     tx = np.arange(len(x)) / SR
     if v.get('efecto') == 'robot':
-        x = .45 * x + .75 * x * np.sign(np.sin(2 * np.pi * 62 * tx)) + .35 * np.r_[np.zeros(420), x[:-420]]
-        x = filtro(x, [110, 4200], 'band')
+        x = .75 * x + .45 * x * np.sin(2 * np.pi * 55 * tx) + .40 * np.r_[np.zeros(420), x[:-420]]
+        x = filtro(x, [100, 5200], 'band')
     elif v.get('efecto') == 'alien':
-        x = x * (1 + .35 * np.sin(2 * np.pi * 23 * tx)) + .35 * np.r_[np.zeros(260), x[:-260]]
+        x = x * (1 + .18 * np.sin(2 * np.pi * 11 * tx)) + .30 * np.r_[np.zeros(260), x[:-260]]
     fuerte = np.abs(x) > .012
     i, j = fuerte.argmax(), len(x) - fuerte[::-1].argmax()
-    x = x[max(0, i - 900):j + 2600].copy()
+    x = x[max(0, i - 1700):j + 2600].copy()          # deja entrar entera una «m» o una «p»
     x[:400] *= np.linspace(0, 1, 400)
     x[-1500:] *= np.linspace(1, 0, 1500)
     return x / np.sqrt((x[np.abs(x) > .02] ** 2).mean()) * .13
+
+
+def apretar(x, r):
+    """Acorta la frase sin cambiar el tono ni pedirle al modelo que atropelle las palabras."""
+    if r == 1:
+        return x
+    crudo = ['-f', 'f32le', '-ar', str(SR), '-ac', '1']
+    p = subprocess.run(['ffmpeg', '-loglevel', 'error', *crudo, '-i', '-', '-af', f'atempo={r}', *crudo, '-'],
+                       input=x.astype('f4').tobytes(), capture_output=True, check=True)
+    return np.frombuffer(p.stdout, 'f4').astype(float)
 
 
 def energia(x, n):
@@ -60,8 +87,17 @@ def energia(x, n):
 
 t, piezas, subs, gestos, lineas = 0., [], [], [], []
 for l in G['lineas']:
-    t += l['antes']
-    x = decir(l['texto'], l.get('quien'))
+    t += l['antes'] / RITMO
+    # cada frase se guarda: cambiar música o efectos no altera la voz ni los tiempos ya grabados
+    firma = hashlib.md5(json.dumps([l['texto'], VOZ, G.get('voces', {}).get(l.get('quien'))] + ([RITMO] if RITMO != 1 else [])).encode()).hexdigest()[:12]
+    guardada = os.path.join(salida, 'voces', firma + '.wav')
+    if os.path.exists(guardada):
+        x = sf.read(guardada)[0]
+    else:
+        x = decir(l['texto'], l.get('quien'))
+        os.makedirs(os.path.dirname(guardada), exist_ok=True)
+        sf.write(guardada, x, SR, subtype='FLOAT')
+    x = apretar(x, G.get('apretar', 1))
     if 'gesto' in l:
         gestos.append({'t': round(max(0, t - .35), 3), 'gesto': l['gesto']})
     lineas.append({'id': l.get('id'), 'quien': l.get('quien', 'aurelio'), 't': round(t, 3), 'fin': round(t + len(x) / SR, 3)})
@@ -98,7 +134,7 @@ for a, b in zip(subs, subs[1:]):
     a['fin'] = min(a['fin'], b['t'])
 if not G.get('pelicula'):
     subs[-1]['fin'] = round(t + G['final'] - .7, 3)
-DUR = t + G['final']
+DUR = t + G['final'] / RITMO
 N = int(DUR * SR)
 voz = np.zeros(N)
 for a, x in piezas:
@@ -128,6 +164,8 @@ def cuerda(f, dur=4.5, brillo=.5):
         k = min(n, len(out) - i)
         out[i:i + k] = b[:k]
         b = .4985 * (b + np.roll(b, 1))
+    k = int(.007 * SR)                       # ataque de yema, no de uña
+    out[:k] *= np.sin(np.linspace(0, np.pi / 2, k)) ** 2
     return out
 
 
@@ -161,15 +199,14 @@ bordon = sum(a * np.sin(2 * np.pi * f * T + .6 * np.sin(2 * np.pi * v * T)) for 
              ((73.42, 1, .11), (73.7, .7, .07), (110.0, .5, .13), (146.83, .22, .09)))
 bordon *= .6 + .4 * np.sin(2 * np.pi * .07 * T)
 viento = filtro(rng.normal(size=N), [180, 700], 'band') * (.6 + .4 * np.sin(2 * np.pi * .11 * T + 1))
-fuego = np.zeros(N)
-for i in rng.integers(0, N - 900, int(DUR * 9)):
-    fuego[i:i + 900] += rng.normal(size=900) * np.exp(-np.arange(900) / rng.uniform(25, 160)) * rng.uniform(.1, 1) ** 2
-fuego = filtro(fuego, 900, 'high')
 
 rms = lambda x: np.sqrt((x ** 2).mean())  # noqa: E731
 agacha = 1 - .5 * np.clip(energia(seca, 14000) / .08, 0, 1)              # la música cede cuando habla
-cama = (musica / rms(musica) * (.040 if G.get('musica') else .030) + bordon / rms(bordon) * .017) * agacha + viento / rms(viento) * .004 + fuego / rms(fuego) * .005
+cama = (musica / rms(musica) * (.040 if G.get('musica') else .030) + bordon / rms(bordon) * .017) * agacha + viento / rms(viento) * .004
 fundido = np.clip(T / .5, 0, 1) * np.clip((DUR - T) / .8, 0, 1)
+baja = 1 - .7 * np.clip(energia(filtro(fx, 260, 'low'), 9000) / .10, 0, 1)      # la música se aparta en los ¡boom!
+cama = cama * baja
+fx = fx * (1 - .6 * np.clip(energia(seca, 5000) / .06, 0, 1))               # los efectos ceden ante la palabra
 mezcla = np.tanh((voz + cama * fundido + fx * fundido) * 1.05)
 ancho = np.roll(cama * fundido, int(.011 * SR)) * .5
 if G.get('cierre'):

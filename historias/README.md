@@ -42,6 +42,8 @@ Necesita `ffmpeg`, Playwright con Chromium y, en Python, `sherpa-onnx`, `soundfi
 
 Un guion con `"pelicula"` usa su propio mundo: `src/peliculas/<nombre>.js` dirige las tomas a partir de los tiempos de cada frase, `src/escenarios/selva.js` es el escenario y `src/personajes/fabula/` tiene al reparto (Chispa el dragón, Luna la unicornio, el mono, el alien y el robot). `voces` da a cada personaje su voz; `efectos` coloca los sonidos respecto a una frase. La primera es `video/dragon-sin-fuego.json`.
 
+Una voz con `mezcla` usa [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) (licencia Apache 2.0, paquete `kokoro-multi-lang-v1_0` de sherpa-onnx) en español latino, y combina timbres: `{"alex": 0.5, "onyx": 0.5}`. Pide además `onnxruntime`, `phonemizer-fork` y `espeakng-loader`, y la carpeta de ese modelo en lugar de la de Supertonic. `velocidad` acelera frases y pausas; `apretar` acorta las frases ya dichas sin cambiar el tono; `vol` baja un efecto. Cada frase queda guardada en `CARPETA_SALIDA/voces`, así que cambiar la música o los efectos no altera las voces.
+
 Para volver a esculpir a alguien del reparto: `python blender/fabula.py chispa` (o `luna`, `mono`, `alien`, `robot`). Deja el `.glb` que usa la película y un `.blend` en `blender/fabula/`.
 
 ## Escultura

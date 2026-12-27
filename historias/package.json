@@ -1,0 +1,19 @@
+{
+  "name": "historias-3d",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4190",
+    "build": "vite build",
+    "test": "node --test src/comun/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/alegreya": "5.2.8",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "vite": "7.1.5"
+  },
+  "packageManager": "pnpm@10.30.1"
+}

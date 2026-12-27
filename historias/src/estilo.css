@@ -1,0 +1,37 @@
+@font-face{font-family:Alegreya;font-weight:400 900;font-display:swap;src:url('@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2') format('woff2')}
+/* Un solo atardecer para ambos temas: la escena manda. */
+:root{color-scheme:dark;--tinta:#fff3dc;--noche:#2b1420;--granate:#7d1226;--oro:#f0bd62}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--noche);color:var(--tinta);font:400 18px/1.4 Alegreya,Georgia,serif;overflow:hidden}
+#escena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px}
+main{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;
+ padding:20px max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+ background:linear-gradient(to top,rgb(30 10 18/.88),rgb(30 10 18/.5) 24%,transparent 46%)}
+main>*{width:min(100%,680px);margin:0 auto}
+[hidden]{display:none!important}
+h1{margin:0;font-size:clamp(38px,7vw,58px);line-height:1;font-weight:800}
+#saludo{margin:8px 0 18px;font-size:clamp(18px,2.6vw,22px);max-width:34ch;text-wrap:balance}
+#portada{text-align:center}#saludo{margin-inline:auto}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;pointer-events:auto;min-height:44px;border-radius:6px}
+button:focus-visible,#escena:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+#menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#menu button{background:var(--granate);padding:10px 12px 12px;text-align:center;line-height:1.2;box-shadow:inset 0 0 0 1px rgb(240 189 98/.55);transition:background .2s}
+#menu button:hover{background:#971a31}
+#menu b{display:block;font-size:20px;font-weight:700}
+#menu span{font-size:16px;color:#ffdfb0}
+#relato{text-align:center}
+h2{margin:0 0 6px;font-size:18px;font-weight:500;color:var(--oro)}
+#linea{margin:0 auto 12px;font-size:clamp(23px,3.9vw,32px);line-height:1.25;font-weight:500;min-height:3.75em;display:grid;place-content:center;text-wrap:balance}
+#linea span{white-space:pre-line}
+#linea .por-decir{opacity:0}
+#acertijo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:10px}
+#acertijo button{background:var(--granate);padding:8px 18px;box-shadow:inset 0 0 0 1px rgb(240 189 98/.55)}
+#acertijo button:hover{background:#971a31}
+#mandos{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px}
+#mandos button{padding:6px 12px;font-size:17px}
+#mandos button:hover:not(:disabled){background:rgb(255 243 220/.14)}
+#mandos button:disabled{opacity:.4;cursor:default}
+#carga{text-align:center;padding-bottom:12vh;font-size:20px}
+@media(max-width:520px){#menu{gap:8px}#menu button{padding:10px 6px}#menu b{font-size:18px}#menu span{font-size:14px}#mandos button{padding:6px 8px;font-size:16px}}
+@media(max-height:520px){#linea{min-height:2.5em;font-size:21px}#saludo{margin-bottom:10px}h1{font-size:32px}}

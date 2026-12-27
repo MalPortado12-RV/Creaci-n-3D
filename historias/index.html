@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rey Aurelio cuenta</title>
+<meta name="claude:search" content="Historias interactivas en español narradas por el Rey Aurelio, un león 3D con corona y manto granate sentado ante su trono al atardecer. Se elige una reflexión, un acertijo o una parábola y él la cuenta frase a frase, con gestos; la respuesta del acertijo espera hasta que se pide. Cuento ilustrado, fábulas, cuentacuentos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2b1420">
+<link rel="stylesheet" href="./src/estilo.css">
+</head>
+<body>
+<canvas id="escena" aria-label="El Rey Aurelio, un león con corona y manto granate, sentado ante su trono al atardecer. Arrastra para girar a su alrededor."></canvas>
+<main>
+  <header id="portada">
+    <h1>Rey Aurelio</h1>
+    <p id="saludo">Muchos me piden respuestas. A los que aprecio, les regalo preguntas.</p>
+  </header>
+  <nav id="menu" aria-label="Elige una historia"></nav>
+  <section id="relato" aria-label="Historia" hidden>
+    <h2 id="titulo"></h2>
+    <p id="linea" aria-live="polite"></p>
+    <div id="acertijo" hidden>
+      <button id="pista" type="button">Dame una pista</button>
+      <button id="respuesta" type="button">Quiero la respuesta</button>
+    </div>
+    <div id="mandos">
+      <button id="volver" type="button">Otra historia</button>
+      <button id="anterior" type="button">Anterior</button>
+      <button id="pausa" type="button">Pausa</button>
+      <button id="siguiente" type="button">Siguiente</button>
+    </div>
+  </section>
+  <p id="carga" role="status">El rey se está acomodando la melena…</p>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

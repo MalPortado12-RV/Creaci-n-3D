@@ -1,0 +1,43 @@
+name: Roblox
+on:
+  pull_request:
+    paths:
+      - 'roblox/**'
+      - '.github/workflows/roblox.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'roblox/**'
+      - '.github/workflows/roblox.yml'
+permissions:
+  contents: read
+concurrency:
+  group: roblox-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: roblox
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: CompeyDev/setup-rokit@b6ae4cc687c3e594f679977282191d4719daaf17 # v0.2.2
+        with:
+          path: roblox
+          version: v1.2.0
+      - name: Formato (StyLua)
+        run: stylua --check src
+      - name: Lint (Selene)
+        run: selene src
+      - name: Paquetes (Wally)
+        run: wally install
+      - name: Tipos (luau-lsp)
+        run: |
+          rojo sourcemap default.project.json -o sourcemap.json
+          curl -sSfL -o globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.71.0/scripts/globalTypes.d.luau
+          luau-lsp analyze --platform=roblox --definitions=globalTypes.d.luau --sourcemap=sourcemap.json src
+      - name: Construir el juego (Rojo)
+        run: rojo build -o "$RUNNER_TEMP/juego.rbxlx"

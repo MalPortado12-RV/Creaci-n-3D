@@ -1,0 +1,15 @@
+[package]
+name = "malportado12-rv/roblox3d"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+private = true
+
+# Al añadir el primer paquete, mapea también la carpeta Packages/ en
+# default.project.json (ver README.md, sección "Añadir paquetes").
+[dependencies]
+# Promise = "evaera/promise@4"
+# Trove = "sleitnick/trove@1"
+
+[server-dependencies]
+# ProfileStore = "loleris/profilestore@1"

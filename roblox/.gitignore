@@ -1,0 +1,16 @@
+# Archivos de Roblox Studio generados
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Wally (wally.lock sí se guarda, para fijar las versiones de los paquetes)
+Packages/
+ServerPackages/
+DevPackages/
+
+# Archivos generados por las herramientas
+roblox.yml
+roblox.yaml
+sourcemap.json
+globalTypes.d.luau

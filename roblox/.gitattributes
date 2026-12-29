@@ -1,0 +1,2 @@
+# StyLua exige finales de línea LF, también en Windows.
+*.luau text eol=lf

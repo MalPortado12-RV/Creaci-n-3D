@@ -18,6 +18,9 @@
 # examples/assets-manifest.json; `pnpm --dir examples fetch-assets` restores it locally.
 /examples/public/assets/
 
+# Rendered videos and their soundtracks
+/videos/*/generated/
+
 # Environment and machine-local files
 .env
 .env.*

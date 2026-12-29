@@ -1,0 +1,7 @@
+{
+  "name": "christmas-blink-tiles",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "dependencies": { "@fontsource/lilita-one": "5.2.8", "three": "0.180.0" }
+}
